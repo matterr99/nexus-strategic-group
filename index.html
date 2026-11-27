@@ -45,7 +45,7 @@
                 <img src="logo.png" alt="Nexus Strategic Group LLC" width="240" height="24">
             </a>
 
-            <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
+            <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-menu">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="3" y1="6" x2="21" y2="6"></line>
                     <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -146,7 +146,7 @@
                             </li>
                             <li>
                                 <span class="fact-key">Purchasing Desk</span>
-                                <span class="fact-val">purchasing@nexusstrategicgroupllc.com</span>
+                                <span class="fact-val"><a href="mailto:purchasing@nexusstrategicgroupllc.com" class="fact-link">purchasing@nexusstrategicgroupllc.com</a></span>
                             </li>
                         </ul>
                     </aside>
@@ -420,7 +420,7 @@
                             </div>
 
                             <div class="form-footer">
-                                <span class="form-note">Opens your email client pre-addressed to our purchasing desk.</span>
+                                <span class="form-note" id="form-note">Opens your email client pre-addressed to purchasing@nexusstrategicgroupllc.com.</span>
                                 <button type="submit" class="btn btn-primary">Send Inquiry</button>
                             </div>
 
@@ -475,14 +475,26 @@
             const menu = document.getElementById('nav-menu');
             const form = document.getElementById('inquiry-form');
             const statusEl = document.getElementById('form-status');
+            const topicSelect = document.getElementById('topic');
+            const formNote = document.getElementById('form-note');
 
-            window.addEventListener('scroll', function () {
+            function updateHeaderScroll() {
+                if (!header) return;
                 if (window.scrollY > 12) {
                     header.classList.add('scrolled');
                 } else {
                     header.classList.remove('scrolled');
                 }
-            }, { passive: true });
+            }
+
+            updateHeaderScroll();
+            window.addEventListener('scroll', updateHeaderScroll, { passive: true });
+
+            function closeMenu() {
+                if (!menu || !toggle) return;
+                menu.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
 
             if (toggle && menu) {
                 toggle.addEventListener('click', function () {
@@ -491,57 +503,112 @@
                 });
 
                 menu.querySelectorAll('a').forEach(function (link) {
-                    link.addEventListener('click', function () {
-                        menu.classList.remove('open');
-                        toggle.setAttribute('aria-expanded', 'false');
-                    });
+                    link.addEventListener('click', closeMenu);
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (
+                        menu.classList.contains('open') &&
+                        !menu.contains(event.target) &&
+                        !toggle.contains(event.target)
+                    ) {
+                        closeMenu();
+                    }
                 });
 
                 document.addEventListener('keydown', function (event) {
                     if (event.key === 'Escape' && menu.classList.contains('open')) {
-                        menu.classList.remove('open');
-                        toggle.setAttribute('aria-expanded', 'false');
+                        closeMenu();
                         toggle.focus();
+                    }
+                });
+
+                window.addEventListener('resize', function () {
+                    if (window.innerWidth > 768 && menu.classList.contains('open')) {
+                        closeMenu();
                     }
                 });
             }
 
+            function getTargetEmail(topicValue) {
+                if (
+                    topicValue.indexOf('Digital') !== -1 ||
+                    topicValue.indexOf('General') !== -1
+                ) {
+                    return 'info@nexusstrategicgroupllc.com';
+                }
+                return 'purchasing@nexusstrategicgroupllc.com';
+            }
+
+            function updateFormNote() {
+                if (!topicSelect || !formNote) return;
+                const email = getTargetEmail(topicSelect.value);
+                formNote.textContent = 'Opens your email client pre-addressed to ' + email + '.';
+            }
+
+            if (topicSelect) {
+                updateFormNote();
+                topicSelect.addEventListener('change', updateFormNote);
+            }
+
             if (form && statusEl) {
+                const nameInput = document.getElementById('name');
+                const companyInput = document.getElementById('company');
+                const emailInput = document.getElementById('email');
+                const messageInput = document.getElementById('message');
+                const requiredFields = [nameInput, companyInput, emailInput, messageInput];
+
+                requiredFields.forEach(function (field) {
+                    if (!field) return;
+                    field.addEventListener('input', function () {
+                        field.removeAttribute('aria-invalid');
+                    });
+                });
+
                 form.addEventListener('submit', function (event) {
                     event.preventDefault();
 
-                    const name = document.getElementById('name').value.trim();
-                    const company = document.getElementById('company').value.trim();
-                    const email = document.getElementById('email').value.trim();
-                    const topic = document.getElementById('topic').value;
-                    const message = document.getElementById('message').value.trim();
+                    const name = nameInput.value.trim();
+                    const company = companyInput.value.trim();
+                    const email = emailInput.value.trim();
+                    const topic = topicSelect.value;
+                    const message = messageInput.value.trim();
                     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
                     statusEl.classList.remove('error');
+                    requiredFields.forEach(function (field) {
+                        field.removeAttribute('aria-invalid');
+                    });
 
-                    if (!name || !company || !email || !message) {
+                    const missingFields = requiredFields.filter(function (field) {
+                        return !field.value.trim();
+                    });
+
+                    if (missingFields.length > 0) {
+                        missingFields.forEach(function (field) {
+                            field.setAttribute('aria-invalid', 'true');
+                        });
                         statusEl.textContent = 'Please complete all required fields before submitting.';
                         statusEl.classList.add('visible', 'error');
+                        missingFields[0].focus();
                         return;
                     }
 
                     if (!emailRegex.test(email)) {
+                        emailInput.setAttribute('aria-invalid', 'true');
                         statusEl.textContent = 'Please enter a valid business email address.';
                         statusEl.classList.add('visible', 'error');
-                        document.getElementById('email').focus();
+                        emailInput.focus();
                         return;
                     }
 
-                    const targetEmail = topic.indexOf('Digital') !== -1
-                        ? 'info@nexusstrategicgroupllc.com'
-                        : 'purchasing@nexusstrategicgroupllc.com';
-
+                    const targetEmail = getTargetEmail(topic);
                     const subject = encodeURIComponent('[' + topic + '] ' + company + ' - ' + name);
                     const body = encodeURIComponent(
-                        'Name: ' + name + '\n' +
-                        'Company: ' + company + '\n' +
-                        'Email: ' + email + '\n' +
-                        'Inquiry Type: ' + topic + '\n\n' +
+                        'Name: ' + name + '\r\n' +
+                        'Company: ' + company + '\r\n' +
+                        'Email: ' + email + '\r\n' +
+                        'Inquiry Type: ' + topic + '\r\n\r\n' +
                         message
                     );
 
@@ -549,6 +616,91 @@
 
                     statusEl.textContent = 'Your email draft has been prepared for ' + targetEmail + '. If your email app did not open automatically, please email us directly at ' + targetEmail + '.';
                     statusEl.classList.add('visible');
+                });
+            }
+
+            // Slow, strictly ordered scroll-reveal animations for below-the-fold sections
+            const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+                const revealSelector = [
+                    '.section .section-header',
+                    '.section-dark .section-header',
+                    '.about-copy',
+                    '.about-panel',
+                    '.capability-card',
+                    '.category-card',
+                    '.standard-card',
+                    '.step-card',
+                    '.contact-info-card',
+                    '.contact-form-card',
+                    '.footer-top'
+                ].join(', ');
+
+                // querySelectorAll returns elements in strict top-to-bottom DOM order
+                const revealTargets = Array.prototype.slice.call(document.querySelectorAll(revealSelector));
+                const domIndexMap = new Map();
+
+                revealTargets.forEach(function (el, index) {
+                    el.classList.add('reveal-on-scroll');
+                    domIndexMap.set(el, index);
+                });
+
+                document.documentElement.classList.add('js-reveal-ready');
+
+                const STAGGER_MS = 200;
+
+                function revealElement(el, delayMs) {
+                    if (el.classList.contains('is-visible')) return;
+                    el.style.setProperty('--reveal-delay', delayMs + 'ms');
+                    el.classList.add('is-visible');
+                    el.addEventListener('transitionend', function onEnd(e) {
+                        if (e.propertyName === 'opacity') {
+                            el.classList.add('reveal-done');
+                            el.removeEventListener('transitionend', onEnd);
+                        }
+                    });
+                }
+
+                const observer = new IntersectionObserver(function (entries, obs) {
+                    const entering = entries
+                        .filter(function (entry) {
+                            return entry.isIntersecting;
+                        })
+                        .map(function (entry) {
+                            return entry.target;
+                        })
+                        .sort(function (a, b) {
+                            return domIndexMap.get(a) - domIndexMap.get(b);
+                        });
+
+                    if (entering.length === 0) return;
+
+                    // Reveal off-screen elements already scrolled past immediately (0ms),
+                    // and stagger only the elements actually visible in the viewport in strict DOM order.
+                    const highestIndex = domIndexMap.get(entering[entering.length - 1]);
+                    let visibleOrderIdx = 0;
+
+                    for (let i = 0; i <= highestIndex; i++) {
+                        const candidate = revealTargets[i];
+                        if (candidate.classList.contains('is-visible')) continue;
+
+                        const rect = candidate.getBoundingClientRect();
+                        if (rect.bottom <= 0) {
+                            revealElement(candidate, 0);
+                            obs.unobserve(candidate);
+                        } else if (rect.top < window.innerHeight) {
+                            revealElement(candidate, visibleOrderIdx * STAGGER_MS);
+                            visibleOrderIdx += 1;
+                            obs.unobserve(candidate);
+                        }
+                    }
+                }, {
+                    threshold: 0.1,
+                    rootMargin: '0px 0px -30px 0px'
+                });
+
+                revealTargets.forEach(function (el) {
+                    observer.observe(el);
                 });
             }
         })();
