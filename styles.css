@@ -126,7 +126,7 @@ a {
 }
 
 .brand-logo img {
-    width: 240px;
+    width: 218px;
     height: auto;
     object-fit: contain;
     mix-blend-mode: multiply;
@@ -153,6 +153,37 @@ a {
 
 .nav-menu a:hover {
     color: var(--navy-primary);
+}
+
+.lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-subtle);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.lang-switch a {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.lang-switch a:hover {
+    color: var(--navy-primary);
+}
+
+.lang-active {
+    color: var(--gold-accent);
+}
+
+.lang-sep {
+    color: var(--border-strong);
 }
 
 .nav-cta {
@@ -585,7 +616,6 @@ a {
     list-style: none;
     display: grid;
     gap: 1.35rem;
-    margin-bottom: 2rem;
 }
 
 .contact-details li {
@@ -620,18 +650,8 @@ a {
     text-decoration-color: #ffffff;
 }
 
-.docs-note {
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: var(--radius-sm);
-    padding: 1rem 1.15rem;
-    font-size: 0.84rem;
-    color: #e2e8f0;
-    line-height: 1.55;
-}
-
-/* Contact Form */
-.contact-form-card {
+/* Direct Contact Card */
+.contact-direct-card {
     background-color: #ffffff;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
@@ -639,96 +659,54 @@ a {
     box-shadow: var(--shadow-md);
 }
 
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.15rem;
-}
-
-.form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-}
-
-.form-group.full {
-    grid-column: 1 / -1;
-}
-
-.form-group label {
-    font-size: 0.82rem;
+.contact-direct-card h3 {
+    font-size: 1.28rem;
     font-weight: 700;
     color: var(--navy-primary);
+    margin-bottom: 0.75rem;
 }
 
-.form-group input,
-.form-group select,
-.form-group textarea {
-    width: 100%;
-    font-family: inherit;
-    font-size: 0.93rem;
-    color: var(--text-main);
+.contact-direct-card > p {
+    font-size: 0.96rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+}
+
+.direct-checklist {
+    list-style: none;
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem 1.35rem;
     background-color: var(--bg-subtle);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    padding: 0.78rem 0.95rem;
-    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 1.75rem;
 }
 
-.form-group input:focus,
-.form-group select:focus,
-.form-group textarea:focus {
-    outline: none;
-    background-color: #ffffff;
-    border-color: var(--navy-primary);
-    box-shadow: 0 0 0 3px rgba(27, 42, 74, 0.12);
+.direct-checklist li {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--navy-light);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
 }
 
-.form-group input[aria-invalid="true"],
-.form-group textarea[aria-invalid="true"] {
-    border-color: var(--gold-accent);
-    background-color: var(--gold-soft);
+.direct-checklist li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background-color: var(--gold-accent);
+    margin-top: 0.5rem;
+    flex-shrink: 0;
 }
 
-.form-group textarea {
-    min-height: 120px;
-    resize: vertical;
-}
-
-.form-footer {
-    margin-top: 1.35rem;
+.direct-actions {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 1rem;
     flex-wrap: wrap;
-}
-
-.form-note {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-}
-
-.form-status {
-    margin-top: 1.15rem;
-    padding: 0.9rem 1.1rem;
-    border-radius: var(--radius-sm);
-    font-size: 0.88rem;
-    font-weight: 500;
-    display: none;
-}
-
-.form-status.visible {
-    display: block;
-    background-color: var(--blue-soft);
-    border: 1px solid var(--blue-border);
-    color: var(--navy-primary);
-}
-
-.form-status.visible.error {
-    background-color: var(--gold-soft);
-    border-color: var(--gold-border);
-    color: #991b1b;
 }
 
 /* Footer */
@@ -752,7 +730,7 @@ a {
 }
 
 .footer-brand img {
-    width: 210px;
+    width: 191px;
     height: auto;
     margin-bottom: 0.9rem;
     mix-blend-mode: multiply;
@@ -829,7 +807,7 @@ a {
     }
 
     .brand-logo img {
-        width: 195px;
+        width: 180px;
     }
 
     .menu-toggle {
@@ -862,6 +840,17 @@ a {
         border-bottom: 1px solid var(--bg-muted);
     }
 
+    .nav-menu li.lang-item {
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--bg-muted);
+    }
+
+    .nav-menu li.lang-item .lang-switch a {
+        display: inline;
+        padding: 0;
+        border-bottom: none;
+    }
+
     .nav-menu li:last-child a {
         border-bottom: none;
         margin-top: 0.65rem;
@@ -878,17 +867,17 @@ a {
 
     .credentials-strip,
     .categories-grid,
-    .steps-grid,
-    .form-grid {
+    .steps-grid {
         grid-template-columns: 1fr;
     }
 
-    .hero-actions .btn {
+    .hero-actions .btn,
+    .direct-actions .btn {
         width: 100%;
     }
 
     .contact-info-card,
-    .contact-form-card {
+    .contact-direct-card {
         padding: 1.75rem;
     }
 
