@@ -1,6 +1,6 @@
 # Nexus Strategic Group — Corporate Website
 
-Static bilingual corporate website (`EN / ES`) for **Nexus Strategic Group** (`nexusstrategicgroupllc.com`), designed for GitHub Pages deployment and B2B commercial product sourcing inquiries from businesses in the United States and Latin America.
+Static bilingual corporate website (`EN / ES`) for **Nexus Strategic Group** (`nexusstrategicgroupllc.com`), designed for GitHub Pages deployment and product requests from businesses in the United States and Latin America.
 
 ## Files
 
